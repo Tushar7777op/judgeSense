@@ -66,6 +66,15 @@ def test_scorer_rejects_directory_as_predictions_file(tmp_path, monkeypatch):
     assert not out_json.exists()
 
 
+def test_scorer_rejects_directory_as_json_output(tmp_path, monkeypatch):
+    preds = tmp_path / "preds.jsonl"
+    preds.write_text("", encoding="utf-8")
+    monkeypatch.setattr(sys, "argv", ["judgesense_score.py", str(preds), "--json", str(tmp_path)])
+    with pytest.raises(SystemExit) as exc_info:
+        scorer.main()
+    assert exc_info.value.code == f"--json expects a file, got a directory: {tmp_path}"
+
+
 @pytest.mark.parametrize("task", ["factuality", "coherence"])
 def test_scorer_reproduces_the_committed_metrics(tmp_path, task):
     if not SUMMARY.exists():
