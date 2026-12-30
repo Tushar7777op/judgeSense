@@ -214,6 +214,8 @@ def main() -> int:
         raise SystemExit(f"no such file: {args.predictions}")
     if args.predictions.is_dir():
         raise SystemExit(f"expected a file, got a directory: {args.predictions}")
+    if args.json is not None and args.json.is_dir():
+        raise SystemExit(f"--json expects a file, got a directory: {args.json}")
     result = score(args.predictions, args.task, args.bootstrap)
     if not result["tasks"]:
         scope = f" for task {args.task}" if args.task else ""
